@@ -6,16 +6,18 @@ if (registerForm) {
 
 function register(e) {
     e.preventDefault();
-    let firstname = document.getElementById("firstname").value
-    let lastname = document.getElementById("lastname").value
     let userName = document.getElementById("username").value
     let password = document.getElementById("pswd").value
+    let email = document.getElementById("email").value
+    let phone = document.getElementById("phone").value
+    let userType = document.getElementById("user_type").value
 
     const user = {
-        firstName: firstname,
-        lastName: lastname,
         userName: userName,
-        pswd: password
+        pswd: password,
+        email: email,
+        phone: phone,
+        userType: userType
     }
     console.log(user)
 }

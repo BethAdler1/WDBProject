@@ -1,5 +1,5 @@
 const express = require("express");
-const FoodPosting = require("../models/foodPost.js"); 
+const FoodPosting = require("../models/postModel.js"); 
 const router = express.Router();
 
 router

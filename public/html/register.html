@@ -16,18 +16,27 @@
 <body>
     <h2>Register</h2>
     <form id="register-form">
-      <label for="firstname">Firstname: </label>
-        <input type="text" id="firstname">
-        
-        <label for="lastname">Lastname: </label>
-        <input type="text" id="lastname">
-
         <label for="reg_username">Username: </label>
         <input type="text" id="reg_username">
 
         <label for="reg_pswd">Password: </label>
         <input type="password" id="reg_pswd">
 
+        <label for="email">Email: </label>
+        <input type="email" id="email">
+
+        <label for="phone">Phone: </label>
+        <input type="tel" id="phone">
+        
+        <dropdown>
+            <label for="user_type">Account Type: </label>
+            <select id="user_type">
+                <option value="individual">Individual</option>
+                <option value="business">Business</option>
+                <option value="club">Club</option>
+            </select>
+            
+        </dropdown>
         <input class="btn" type="submit" value="REGISTER">
     </form>
     <div class="image-container">
