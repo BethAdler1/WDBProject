@@ -30,6 +30,7 @@ if (loginForm) {
 
 function login(e) {
     e.preventDefault();
+
     let username = document.getElementById("username").value;
     let password = document.getElementById("pswd").value;
 
@@ -37,5 +38,15 @@ function login(e) {
         userName: username,
         pswd: password
     }
-    console.log(user)
+    fetchData('/users/login', user, "POST")
+    .then(data => {
+        if(!data.message) {
+            window.location.href = "index.html"
+        }
+    })
+    .catch(err => {
+        let errorSection = document.querySelector("#login-form .error-message")
+        errorSection.innerText = err.message
+
+    })
 }
