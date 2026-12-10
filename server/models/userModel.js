@@ -24,7 +24,7 @@ createTable()
 async function userExists(name, email) {
     let sql = `
       SELECT * FROM User 
-      WHERE userName=? OR email=?
+      WHERE Name=? OR Email=?
     `
     let rows = await query(sql, [name, email])
     return rows[0]
@@ -38,7 +38,7 @@ async function register(user) {
 
     let existing = await userExists(user.Name, user.Email);
     if(existing){
-    throw new Error("Username or Email already in use!")
+    throw new Error("Username or Email already in use!");
 }
     let hashedPassword = await bcrypt.hash(user.Password, 10)
     
@@ -46,9 +46,15 @@ async function register(user) {
       INSERT INTO User(Name, Email, User_Type, Password, Phone)
       VALUES(?, ?, ?, ?, ?)
     `;
-    let result = await query(sql, [user.Name, user.Email, user.User_Type, hashedPassword, user.Phone]);
+    await query(sql, [user.Name, user.Email, user.User_Type, hashedPassword, user.Phone]);
 
-    return await getUserById(result.insertID);
+    const createdUser =  await userExists(user.Name, user.Email);
+    if(!createdUser) {
+        throw new Error("Failed to retrieve newly registered user.")
+    }
+    delete createdUser.Password;
+    return createdUser;
+   // return await getUserById(result.insertID);
 }
 
 // Login helper function verifies password
@@ -70,12 +76,15 @@ async function getUserById(userId) {
 }
     return rows[0];
 }
-//
-async function getAllUsers() {
-    let sql = `SELECT * FROM User;`
-    let result = await query(sql)
-    return result
-}
+
+//async function getAllUsers() {
+  //  let sql = `SELECT * FROM User;`
+  //  let result = await query(sql)
+  //  return result
+//}
+
+
+
 // 3. UPDATE (Update user by ID)
 async function updateUser(userId, updates) {
     const existing = await getUserById(userId);
