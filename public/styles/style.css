@@ -54,4 +54,11 @@ label {
     background-color: #4CAF50;
     color: white;
 }
+.post-item {
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    padding: 12px;
+    margin-top: 12px;
+    background: #fff;
+}
 

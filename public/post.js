@@ -1,6 +1,32 @@
 // public/post.js
 const API_BASE= "http://localhost:3001";
 
+//visual list of posts
+const postsList = document.getElementById("posts-list");
+        function renderPostItem(post) {
+            if (!postsList) return;
+            const card = document.createElement("div");
+            card.className = "post-item";
+
+            const title = document.createElement("h4");
+            title.textContent = post.Title;
+
+            const location = document.createElement("p");
+            location.textContent = `Location: ${post.Location}`;
+
+            const desc = document.createElement("p");
+            desc.textContent = post.Description || "No description provided.";
+
+            card.append(title, location, desc);
+            if (post.Photo) {
+          const photo = document.createElement("p");
+            photo.textContent = `Photo: ${post.Photo}`;
+            card.appendChild(photo);
+        }
+
+        postsList.prepend(card);
+    }
+
 let postForm = document.getElementById("post-form");
 if (postForm) {
     postForm.addEventListener("submit", async (e) => {
@@ -35,9 +61,12 @@ if (postForm) {
                 throw new Error(data.message || "Failed to create posting");
             }
             alert(`Posting "${data.Title}" created successfully!`);
+            renderPostItem(data);
             postForm.reset();
+            
         } catch (err) {
             alert(err.message);
         }
+            
     });
 }
