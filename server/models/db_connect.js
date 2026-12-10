@@ -1,3 +1,4 @@
+// server/models/db_connect.js
 require('dotenv').config();
 const mysql = require('mysql2');
 

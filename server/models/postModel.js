@@ -1,4 +1,5 @@
-const con = require("./db_connect"); 
+// server/models/postModel.js
+const {query} = require("./db_connect"); 
 
 async function createTable() {
     let sql = `
@@ -10,27 +11,15 @@ async function createTable() {
         Expires_At DATETIME GENERATED ALWAYS AS (DATE_ADD(Posted_At, INTERVAL 24 HOUR)) STORED,
         Location VARCHAR(100) NOT NULL,
         Photo VARCHAR(400) DEFAULT NULL,
-        User_ID INT(11) NOT NULL UNIQUE,
+        User_ID INT(11) NOT NULL,
         CONSTRAINT postingPK PRIMARY KEY (Posting_ID)
       );
     `;
-    await con.query(sql);
+    await query(sql);
 }
 
 createTable();
 
-// Read a single posting by Posting_ID
-async function getPostingById(postingId) {
-    let sql = `
-      SELECT * FROM food_posting
-      WHERE Posting_ID = ?
-    `;
-    let rows = await con.query(sql, [postingId]);
-    if (!rows[0]) {
-        throw new Error("Food posting not found!");
-    }
-    return rows[0];
-}
 
 // Create a new food posting
 async function createPosting(posting) {
@@ -42,7 +31,7 @@ async function createPosting(posting) {
       INSERT INTO food_posting (Title, Description, Location, Photo, User_ID)
       VALUES (?, ?, ?, ?, ?)
     `;
-    let result = await con.query(sql, [
+    let result = await query(sql, [
         posting.Title,
         posting.Description || null,
         posting.Location,
@@ -54,4 +43,48 @@ async function createPosting(posting) {
     return await getPostingById(result.insertId);
 }
 
-module.exports = { createPosting, getPostingById };
+// Read a single posting by Posting_ID
+async function getPostingById(postingId) {
+    let sql = `
+      SELECT * FROM food_posting
+      WHERE Posting_ID = ?
+    `;
+    let rows = await query(sql, [postingId]);
+    if (!rows[0]) {
+        throw new Error("Food posting not found!");
+    }
+    return rows[0];
+}
+//Update by posting Id
+// 3. UPDATE (by Posting_ID)
+async function updatePosting(postingId, updates) {
+    const existing = await getPostingById(postingId);
+
+    const title = updates.Title || existing.Title;
+    const description = updates.Description !== undefined ? updates.Description : existing.Description;
+    const location = updates.Location || existing.Location;
+    const photo = updates.Photo !== undefined ? updates.Photo : existing.Photo;
+
+    let sql = `
+      UPDATE food_posting
+      SET Title = ?, Description = ?, Location = ?, Photo = ?
+      WHERE Posting_ID = ?
+    `;
+    await query(sql, [title, description, location, photo, postingId]);
+    return await getPostingById(postingId);
+}
+
+// 4. DELETE (by Posting_ID)
+async function deletePosting(postingId) {
+    let sql = `
+      DELETE FROM food_posting
+      WHERE Posting_ID = ?
+    `;
+    let result = await query(sql, [postingId]);
+    if (result.affectedRows === 0) {
+        throw new Error("Food posting not found!");
+    }
+    return { message: "Food posting deleted successfully!", Posting_ID: Number(postingId) };
+}
+
+module.exports = { createPosting, getPostingById, updatePosting, deletePosting };

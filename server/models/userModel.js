@@ -1,3 +1,4 @@
+// server/models/userModel.js
 //User Entity slides 15 and 34
 const con = require("./db_connect")
 const bcrypt = require("bcrypt")
@@ -9,56 +10,105 @@ async function createTable() {
        Name VARCHAR(50) NOT NULL UNIQUE,
        Email VARCHAR(50) NOT NULL UNIQUE,
        User_Type ENUM('Business','Individual','Club') NOT NULL,
-       Password VARCHAR(254) NOT NULL,
+       Password VARCHAR(50) NOT NULL,
        Phone VARCHAR(25) NOT NULL UNIQUE,
        CONSTRAINT userPK PRIMARY KEY(User_ID)
-    );`
+    );
+    `;
     
-    await con.query(sql)
+    await query(sql)
 }
+const { query } = require("./db_connect")
 createTable()
 
-async function userExists(user) {
+async function userExists(name, email) {
     let sql = `
       SELECT * FROM User 
       WHERE userName=? OR email=?
     `
-    let cuser = await con.query(sql, [user.userName, user.email])
-    return cuser[0]
+    let rows = await query(sql, [name, email])
+    return rows[0]
 }
 
 //Create/Register function
 async function register(user) {
-    let cuser = await userExists(user)
-    if(cuser) throw Error("Username or Email already in use!")
-    
-    let hashedPassword = await bcrypt.hash(user.password, 10)
+    if (!user.Name || !user.Email || !user.Password || !user.User_Type || !user.Phone) {
+        throw new Error("Name, Email, Password, User_Type, and Phone are required!");
+    }
+
+    let existing = await userExists(user.Name, user.Email);
+    if(existing){
+    throw new Error("Username or Email already in use!")
+}
+    let hashedPassword = await bcrypt.hash(user.Password, 10)
     
     let sql = `
-      INSERT INTO User(userType, userName, password, email, phone)
+      INSERT INTO User(Name, Email, User_Type, Password, Phone)
       VALUES(?, ?, ?, ?, ?)
-    `
+    `;
+    let result = await query(sql, [user.Name, user.Email, user.User_Type, hashedPassword, user.Phone]);
 
-    await con.query(sql, [user.userType, user.userName, hashedPassword, user.email, user.phone])
-
-    cuser = await userExists(user)
-    return cuser
+    return await getUserById(result.insertID);
 }
 
-// Read/Login function
+// Login helper function verifies password
 async function login(user) {
-    let cuser = await userExists(user)
-    if(!cuser) throw Error("Username or email not in use!")
+    let dbUser = await userExists(user.Name, user.Email);
+    if(!dbUser) throw new Error("Username or email not in use!")
     
-    let match = await bcrypt.compare(user.password, cuser.password)
-    if(!match) throw Error("Password incorrect!")
+    let match = await bcrypt.compare(user.Password, dbUser.Password)
+    if(!match) throw new Error("Password incorrect!")
         
-    return cuser    
+    return dbUser    
 }
+//Read (Get user by ID)
+async function getUserById(userId) {
+    let sql = `SELECT User_ID, Name, Email, User_Type, Phone FROM User WHERE User_ID=?`;
+    let rows = await query(sql, [userId])
+    if (!rows[0]){
+        throw new Error("User not found!")
+}
+    return rows[0];
+}
+//
 async function getAllUsers() {
     let sql = `SELECT * FROM User;`
-    let result = await con.query(sql)
+    let result = await query(sql)
     return result
 }
-module.exports = { getAllUsers, register, login }
-//create one http method that calls the function in your model file slide 40
+// 3. UPDATE (Update user by ID)
+async function updateUser(userId, updates) {
+    const existing = await getUserById(userId);
+    const name = updates.Name || existing.Name;
+    const email = updates.Email || existing.Email;
+    const userType = updates.User_Type || existing.User_Type;
+    const phone = updates.Phone || existing.Phone;
+    let passwordSql = "";
+    const params = [name, email, userType, phone];
+
+    if (updates.Password) {
+        const hashed = await bcrypt.hash(updates.Password, 10);
+        passwordSql = ", Password = ?";
+        params.push(hashed);
+    }
+
+    params.push(userId);
+    let sql = `
+      UPDATE User
+      SET Name = ?, Email = ?, User_Type = ?, Phone = ?${passwordSql}
+      WHERE User_ID = ?
+    `;
+    await query(sql, params);
+    return await getUserById(userId);
+}
+
+// 4. DELETE (Delete user by ID)
+async function deleteUser(userId) {
+    let sql = `DELETE FROM User WHERE User_ID = ?`;
+    let result = await query(sql, [userId]);
+    if (result.affectedRows === 0) {
+        throw new Error("User not found!");
+    }
+    return { message: "User deleted successfully!", User_ID: Number(userId) };
+}
+module.exports = {  register, login, getUserById, updateUser, deleteUser }

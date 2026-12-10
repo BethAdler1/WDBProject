@@ -1,22 +1,41 @@
-//third form
+// public/post.js
 let postForm = document.getElementById("post-form");
 if (postForm) {
-    postForm.addEventListener("submit", post(e));
-}
+    postForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
 
-function post(e) {
-    e.preventDefault();
-    let postTitle = document.getElementById("postTitle").value;
-    let userText = document.getElementById("userText").value;
-    let location = document.getElementById("location").value;
-    let postImage = document.getElementById("postImage").files[0];
-    
+        const storedUser = JSON.parse(localStorage.getItem("loggedInUser") || "null");
+        if (!storedUser || !storedUser.User_ID) {
+            alert("Please log in first before creating a post.");
+            window.location.href = "login.html";
+            return;
+        }
 
-    const post = {
-        title: postTitle,
-        description: userText,
-        location: location,
-        photo: postImage
-    }
-    console.log(post)
+        const fileInput = document.getElementById("postImage");
+        const photoFileName = fileInput && fileInput.files[0] ? fileInput.files[0].name : null;
+
+        const postPayload = {
+            Title: document.getElementById("postTitle").value.trim(),
+            Location: document.getElementById("location").value.trim(),
+            Description: document.getElementById("userText").value.trim(),
+            Photo: photoFileName,
+            User_ID: storedUser.User_ID
+        };
+
+        try {
+            const res = await fetch(`${API_BASE}/postings`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(postPayload)
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                throw new Error(data.message || "Failed to create posting");
+            }
+            alert(`Posting "${data.Title}" created successfully!`);
+            postForm.reset();
+        } catch (err) {
+            alert(err.message);
+        }
+    });
 }

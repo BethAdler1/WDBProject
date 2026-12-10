@@ -1,10 +1,17 @@
+//index.js
 //imports the Express framework into your application. 
 // It gives you access to the express function, which you use to create your server instance.
-const express = require("express") 
-//creates an instance of an Express application. allows defiing routes, apply middleware, handling incoming HTTP requests
+require("dotenv").config()
+const express = require("express")
+const path = require("path")
 const app = express()
 
+const userRoutes = require("./server/routes/userRoute.js")
+const postRoutes = require("./server/routes/postRoute.js")
+
 app.use(express.json())
+app.use(express.static(path.join(__dirname, "public")))
+
 
 //CORS middleware
 app.use(function(req, res, next) {
@@ -15,6 +22,11 @@ app.use(function(req, res, next) {
 });
 
 app.use("/users", userRoutes)
+app.use("/postings", postRoutes)
+
+app.get("/", (req, res) => {
+    res.redirect("/forms/register.html");
+});
 
 const PORT = process.env.PORT || 3001
 app.listen(PORT, () => console.log(`Server listening on port ${PORT}!`))
