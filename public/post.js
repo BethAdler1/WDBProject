@@ -1,4 +1,6 @@
 // public/post.js
+const API_BASE= "http://localhost:3001";
+
 let postForm = document.getElementById("post-form");
 if (postForm) {
     postForm.addEventListener("submit", async (e) => {
@@ -23,7 +25,7 @@ if (postForm) {
         };
 
         try {
-            const res = await fetch(`${API_BASE}/postings`, {
+            const res = await fetch(`${API_BASE}/postings/createPosting`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(postPayload)
